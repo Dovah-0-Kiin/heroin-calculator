@@ -1,0 +1,74 @@
+import streamlit as st
+
+# --- Calculator Logic ---
+def heroin_calculator(investment):
+    cost_seed = 200
+    cost_water = 10
+    cost_fertilizer = 15
+    cost_pot = 90
+    cost_per_seed_setup = cost_seed + cost_water + cost_fertilizer + cost_pot
+
+    cost_chemical = 90
+    cost_gasoline = 500
+    flowers_per_seed = 4.5
+
+    max_seeds = investment // cost_per_seed_setup
+    spent_on_seeds = max_seeds * cost_per_seed_setup
+    remaining_money = investment - spent_on_seeds
+
+    total_flowers = max_seeds * flowers_per_seed
+    batches = int(total_flowers // 4)
+    required_chemicals = batches
+    required_gasoline = batches
+    cost_processing = required_chemicals * cost_chemical + required_gasoline * cost_gasoline
+
+    if remaining_money < cost_processing:
+        affordable_batches = remaining_money // (cost_chemical + cost_gasoline)
+        batches = min(batches, affordable_batches)
+        required_chemicals = batches
+        required_gasoline = batches
+        cost_processing = batches * (cost_chemical + cost_gasoline)
+
+    heroin_output = batches * 3
+    total_spent = spent_on_seeds + cost_processing
+    leftover = investment - total_spent
+
+    return {
+        "Investment": investment,
+        "Seeds Bought": int(max_seeds),
+        "Water Needed": int(max_seeds),
+        "Fertilizer Needed": int(max_seeds),
+        "Pots Needed": int(max_seeds),
+        "Total Flowers": total_flowers,
+        "Batches Processed": batches,
+        "Chemicals Needed": required_chemicals,
+        "Gasoline Needed": required_gasoline,
+        "Heroin Produced": heroin_output,
+        "Total Spent": total_spent,
+        "Leftover Money": leftover
+    }
+
+# --- Web App ---
+st.set_page_config(page_title="Heroin Calculator", page_icon="💰")
+st.title("Heroin Production Calculator (Game)")
+
+# Live input: updates automatically as user types
+investment = st.number_input("Enter your investment amount:", min_value=0, step=100, format="%d")
+
+# Only calculate if investment is greater than 0
+if investment > 0:
+    result = heroin_calculator(investment)
+    
+    st.subheader("Results (Live Update)")
+    for key, value in result.items():
+        st.write(f"**{key}:** {value}")
+
+    # Download button updates automatically too
+    st.download_button(
+        label="Download Results as TXT",
+        data="\n".join([f"{k}: {v}" for k, v in result.items()]),
+        file_name="heroin_calculator_results.txt",
+        mime="text/plain"
+    )
+
+st.info("You can run this online without installing anything using: https://share.streamlit.io")
